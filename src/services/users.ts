@@ -1,4 +1,4 @@
-import { eq } from 'drizzle-orm'
+import { and, eq, isNotNull } from 'drizzle-orm'
 import { db } from '../db'
 import { users, type NewUser, type User } from '../db/schema'
 
@@ -8,6 +8,13 @@ export async function getUserBySlackId(slackId: string) {
 
 export async function getUserByLoginState(loginState: string) {
 	return (await db.select().from(users).where(eq(users.loginState, loginState)))[0]
+}
+
+export async function listUsersWithChannel() {
+	return db
+		.select()
+		.from(users)
+		.where(and(isNotNull(users.channel), isNotNull(users.beatleaderId)))
 }
 
 export async function createUser(user: NewUser) {

@@ -1,10 +1,11 @@
-import { index, pgTable, text } from 'drizzle-orm/pg-core'
+import { index, integer, pgTable, text } from 'drizzle-orm/pg-core'
 
 export const users = pgTable(
 	'users',
 	{
 		slackId: text('slack_id').primaryKey(),
 		beatleaderId: text('beatleader_id'),
+		lastScoreId: integer('last_score_id'),
 		channel: text('channel'),
 		loginState: text('login_state'),
 	},

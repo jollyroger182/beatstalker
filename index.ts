@@ -1,9 +1,22 @@
-import { App, SlackWebAPIPlatformError } from 'slack.ts'
+import {
+	App,
+	blocks,
+	button,
+	card,
+	carousel,
+	image,
+	plain,
+	section,
+	SlackWebAPIPlatformError,
+	text,
+} from 'slack.ts'
+import type { PlayerScores } from './src/beatleader'
 import {
 	createUser,
 	deleteUserBySlackId,
 	getUserByLoginState,
 	getUserBySlackId,
+	listUsersWithChannel,
 	updateUserBySlackId,
 } from './src/services/users'
 
@@ -69,6 +82,56 @@ app.on('/beatstalker', async (event) => {
 	})
 })
 
+async function checkBeatleader() {
+	const users = await listUsersWithChannel()
+
+	await Promise.allSettled(
+		users.map(async (u) => {
+			// console.debug(`checking for user ${u.slackId} (${u.beatleaderId}) at ${new Date()}`)
+
+			const resp = await fetch(
+				`https://api.beatleader.com/player/${u.beatleaderId}/scores?sortBy=date&order=desc&count=10`,
+			).then((r) => r.json() as Promise<PlayerScores>)
+
+			const newScores = resp.data.filter((s) => s.id > (u.lastScoreId || 0))
+			if (newScores.length) {
+				await updateUserBySlackId(u.slackId, { lastScoreId: newScores[0]!.id })
+
+				await app.channel(u.channel!).send({
+					blocks: blocks(
+						section(`New scores posted by <@${u.slackId}>`),
+						carousel(
+							...newScores.map((s) =>
+								card()
+									.title(
+										plain(
+											`${s.leaderboard.song.name}${s.leaderboard.song.subName ? ` (${s.leaderboard.song.subName})` : ''}`,
+										),
+									)
+									.subtitle(plain(`${s.leaderboard.song.author} | ${s.leaderboard.song.mapper}`))
+									.hero(
+										image(`cover image for ${s.leaderboard.song.name}`).url(
+											s.leaderboard.song.fullCoverImage,
+										),
+									)
+									.body(
+										text(
+											`${s.pp ? `${s.pp.toFixed(2)}pp | ` : ''}${(s.accuracy * 100).toFixed(2)}% | ${s.baseScore.toLocaleString('en-US')} | :globe_with_meridians: #${s.rank}\n${s.leaderboard.difficulty.difficultyName}${s.leaderboard.difficulty.stars ? ` ${s.leaderboard.difficulty.stars.toFixed(2)} ★` : ''} | ${s.leaderboard.difficulty.modeName}`,
+										).verbatim(),
+									)
+									.action(button('BeatLeader').url(`https://beatleader.com/score/${s.id}`))
+									.action(button('Replay').url(`https://replay.beatleader.com/?scoreId=${s.id}`)),
+							),
+						),
+					),
+				})
+			}
+		}),
+	)
+
+	setTimeout(checkBeatleader, 300000)
+}
+
 Bun.serve({
 	port: PORT,
 	routes: {
@@ -107,5 +170,6 @@ Bun.serve({
 		},
 	},
 })
-
 console.log('server started on port', PORT)
+
+checkBeatleader()

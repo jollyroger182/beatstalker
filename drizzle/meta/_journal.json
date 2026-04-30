@@ -15,6 +15,13 @@
       "when": 1777562741008,
       "tag": "0001_nervous_lady_ursula",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1777566259469,
+      "tag": "0002_ordinary_diamondback",
+      "breakpoints": true
     }
   ]
 }
