@@ -1,4 +1,5 @@
 import {
+	actions,
 	App,
 	blocks,
 	button,
@@ -58,6 +59,16 @@ app.on('/beatstalker', async (event) => {
 	if (user) {
 		if (!user.beatleaderId) {
 			await deleteUserBySlackId(event.user_id)
+		} else if (event.channel_id === user.channel) {
+			return event.respond.message({
+				blocks: blocks(
+					section(
+						'You are already receiving scores in this channel. Would you like to turn off score posts?',
+					),
+					actions(button('Yes, turn off').style('danger').id('turn_off')),
+				),
+				ephemeral: true,
+			})
 		} else {
 			await updateUserBySlackId(event.user_id, { channel: event.channel_id })
 			return event.respond.message(
@@ -80,6 +91,17 @@ app.on('/beatstalker', async (event) => {
 		text: `Please visit <${url}|this link> to connect your BeatLeader account.`,
 		ephemeral: true,
 	})
+})
+
+app.on('action:button.turn_off', async (action) => {
+	const user = await getUserBySlackId(action.event.user.id)
+	if (user) {
+		await updateUserBySlackId(user.slackId, { channel: null })
+		await action.respond.message({
+			text: 'You have unsubscribed from BeatLeader scores. To subscribe again, run `/beatstalker` in any channel.',
+			ephemeral: true,
+		})
+	}
 })
 
 async function checkBeatleader() {
