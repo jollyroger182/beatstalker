@@ -6,6 +6,8 @@ declare module 'bun' {
 		BL_CLIENT_ID: string
 		BL_CLIENT_SECRET: string
 
+		DATABASE_URL: string
+
 		EXTERNAL_URL: string
 	}
 }

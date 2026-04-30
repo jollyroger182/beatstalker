@@ -1,4 +1,5 @@
 import { App, SlackWebAPIPlatformError } from 'slack.ts'
+import { getUserBySlackId } from './src/services/users'
 
 const { SLACK_BOT_TOKEN, SLACK_SIGNING_SECRET, BL_CLIENT_ID, BL_CLIENT_SECRET, EXTERNAL_URL } =
 	process.env
@@ -22,13 +23,21 @@ app.on('/beatstalker', async (event) => {
 					text: 'This is a private channel. Please invite me to this channel, then try again!',
 					ephemeral: true,
 				})
+			} else if (err.error !== 'method_not_supported_for_channel_type') {
+				console.error('failed to join channel', err)
+				return event.respond.message({
+					text: 'Failed to join this channel. Perhaps try inviting me to it?',
+					ephemeral: true,
+				})
 			}
+		} else {
+			throw err
 		}
-		console.error('failed to join channel', err)
-		return event.respond.message({
-			text: 'Failed to join this channel. Perhaps try inviting me to it?',
-			ephemeral: true,
-		})
+	}
+
+	const user = await getUserBySlackId(event.user_id)
+	if (user) {
+		return event.respond.message({ text: 'You are logged in!', ephemeral: true })
 	}
 
 	await event.respond.message('ok')
