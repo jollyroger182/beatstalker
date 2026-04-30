@@ -14,3 +14,6 @@ export const users = pgTable(
 		index().on(table.loginState),
 	],
 )
+
+export type User = typeof users.$inferSelect
+export type NewUser = typeof users.$inferInsert

@@ -1,5 +1,11 @@
 import { App, SlackWebAPIPlatformError } from 'slack.ts'
-import { getUserBySlackId } from './src/services/users'
+import {
+	createUser,
+	deleteUserBySlackId,
+	getUserByLoginState,
+	getUserBySlackId,
+	updateUserBySlackId,
+} from './src/services/users'
 
 const { SLACK_BOT_TOKEN, SLACK_SIGNING_SECRET, BL_CLIENT_ID, BL_CLIENT_SECRET, EXTERNAL_URL } =
 	process.env
@@ -37,10 +43,30 @@ app.on('/beatstalker', async (event) => {
 
 	const user = await getUserBySlackId(event.user_id)
 	if (user) {
-		return event.respond.message({ text: 'You are logged in!', ephemeral: true })
+		if (!user.beatleaderId) {
+			await deleteUserBySlackId(event.user_id)
+		} else {
+			await updateUserBySlackId(event.user_id, { channel: event.channel_id })
+			return event.respond.message(
+				`<@${event.user_id}> has set up BeatLeader stalking in this channel! A message will be posted for each new play uploaded to BeatLeader.`,
+			)
+		}
 	}
 
-	await event.respond.message('ok')
+	const state = crypto.randomUUID()
+	await createUser({ slackId: event.user_id, loginState: state })
+
+	const url = new URL(
+		`https://api.beatleader.com/oauth2/authorize?scope=profile&response_type=code`,
+	)
+	url.searchParams.set('client_id', BL_CLIENT_ID)
+	url.searchParams.set('redirect_uri', BL_REDIRECT_URI)
+	url.searchParams.set('state', state)
+
+	await event.respond.message({
+		text: `Please visit <${url}|this link> to connect your BeatLeader account.`,
+		ephemeral: true,
+	})
 })
 
 Bun.serve({
@@ -54,6 +80,9 @@ Bun.serve({
 			if (!code) return Response.json({ error: 'no_code_provided' }, 400)
 			if (!state) return Response.json({ error: 'no_state_provided' }, 400)
 
+			const user = await getUserByLoginState(state)
+			if (!user) return Response.json({ error: 'invalid_state' }, 400)
+
 			const resp = await fetch('https://api.beatleader.com/oauth2/token', {
 				method: 'POST',
 				headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
@@ -64,8 +93,17 @@ Bun.serve({
 			}
 
 			const token: string = resp.access_token
+			const idResp = await fetch('https://api.beatleader.com/oauth2/identity', {
+				headers: { Authorization: `Bearer ${token}` },
+			}).then((r) => r.json() as Promise<{ id: string }>)
+			const beatleaderId = idResp.id
+			if (!beatleaderId) return Response.json({ error: 'cannot_fetch_id' }, 500)
 
-			return Response.json(resp)
+			await updateUserBySlackId(user.slackId, { beatleaderId, loginState: null })
+
+			return new Response(
+				'You have successfully authorized your BeatLeader account! Please use the /beatstalker command again to set up tracking!',
+			)
 		},
 	},
 })
