@@ -6,6 +6,11 @@ export const users = pgTable(
 		slackId: text('slack_id').primaryKey(),
 		beatleaderId: text('beatleader_id'),
 		channel: text('channel'),
+		loginState: text('login_state'),
 	},
-	(table) => [index().on(table.beatleaderId), index().on(table.channel)],
+	(table) => [
+		index().on(table.beatleaderId),
+		index().on(table.channel),
+		index().on(table.loginState),
+	],
 )
