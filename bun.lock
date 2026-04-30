@@ -6,7 +6,7 @@
       "name": "beatstalker",
       "dependencies": {
         "drizzle-orm": "^0.45.2",
-        "slack.ts": "0.0.20",
+        "slack.ts": "0.0.21",
       },
       "devDependencies": {
         "@types/bun": "latest",
@@ -125,7 +125,7 @@
 
     "slack-undoc-client": ["slack-undoc-client@1.1.1", "", {}, "sha512-D7+CKoiVjlimxGCzgAvpev42pe0X1Fepes2ZP3tCU6bLCpp7vG/PHRN3wuxTG/SF+z2WcXlZZxv00/FIaObTfQ=="],
 
-    "slack.ts": ["slack.ts@0.0.20", "", { "dependencies": { "@slack/types": "^2.20.1", "slack-undoc-client": "1.1.1", "ws": "^8.20.0" } }, "sha512-rulmQp67Eaf6iUNocfa6qo+T/WPC+aTmTpdLfs2A0674GjsFHTjbXbJ0fblUcNFuZH7Bj7SrbbSLWfrqOcIRIQ=="],
+    "slack.ts": ["slack.ts@0.0.21", "", { "dependencies": { "@slack/types": "^2.20.1", "slack-undoc-client": "1.1.1", "ws": "^8.20.0" } }, "sha512-jAhFBbStYVW609i3OWLG/eAoGzomoqXpLpz0UIc6WPuCj3MyFMizOZe9jUHCQx0qpKVI7+vXyfK8xO0XdaCxQw=="],
 
     "source-map": ["source-map@0.6.1", "", {}, "sha512-UjgapumWlbMhkBgzT7Ykc5YXUT46F0iKu8SGXq0bcwP5dz/h0Plj6enJqjz1Zbq2l5WaqYnrVbwWOWMyF3F47g=="],
 

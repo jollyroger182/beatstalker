@@ -19,6 +19,6 @@
 	},
 	"dependencies": {
 		"drizzle-orm": "^0.45.2",
-		"slack.ts": "0.0.20"
+		"slack.ts": "0.0.21"
 	}
 }
