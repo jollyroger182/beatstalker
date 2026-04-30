@@ -1,0 +1,35 @@
+{
+	"display_information": {
+		"name": "Beat Stalker (dev)"
+	},
+	"features": {
+		"bot_user": {
+			"display_name": "Beat Stalker (dev)",
+			"always_online": false
+		},
+		"slash_commands": [
+			{
+				"command": "/dev-beatstalker",
+				"url": "https://beatstalker.example.com/api/slack",
+				"description": "Send BeatLeader scores to this channel",
+				"should_escape": false
+			}
+		]
+	},
+	"oauth_config": {
+		"scopes": {
+			"bot": ["chat:write", "channels:join", "commands"]
+		},
+		"pkce_enabled": false
+	},
+	"settings": {
+		"interactivity": {
+			"is_enabled": true,
+			"request_url": "https://beatstalker.example.com/api/slack"
+		},
+		"org_deploy_enabled": false,
+		"socket_mode_enabled": false,
+		"token_rotation_enabled": false,
+		"is_mcp_enabled": false
+	}
+}
