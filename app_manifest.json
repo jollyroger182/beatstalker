@@ -1,10 +1,13 @@
 {
 	"display_information": {
-		"name": "Beat Stalker (dev)"
+		"name": "Beat Stalker (dev)",
+		"description": "/beatstalker | Stalks your BeatLeader account for new plays",
+		"background_color": "#2b2e36",
+		"long_description": "This bot links your BeatLeader account with Slack to automatically notify a channel when you post a new Beat Saber play. It automatically fetches data from BeatLeader every 5 minutes.\r\n\r\nTo use, invite the bot to your channel if it's private, then run `/beatstalker`. If you're using the bot for the first time, you'll need to OAuth with your BeatLeader account. Then, run `/beatstalker` again. To unlink your channel, run the same command.\r\n\r\nThis bot is maintained by <@U08CJCZ2Z9S> (@Jolly). Please contact her for any questions or concerns!"
 	},
 	"features": {
 		"bot_user": {
-			"display_name": "Beat Stalker (dev)",
+			"display_name": "Beat Stalker",
 			"always_online": false
 		},
 		"slash_commands": [
