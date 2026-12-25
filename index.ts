@@ -119,32 +119,33 @@ async function checkBeatleader() {
 			if (newScores.length) {
 				await updateUserBySlackId(u.slackId, { lastScoreId: newScores[0]!.id })
 
+				// a single score is sent as a plain card, so Slack doesn't draw carousel arrows
+				const cards = newScores.map((s) =>
+					card()
+						.title(
+							plain(
+								`${s.leaderboard.song.name}${s.leaderboard.song.subName ? ` (${s.leaderboard.song.subName})` : ''}`,
+							),
+						)
+						.subtitle(plain(`${s.leaderboard.song.author} | ${s.leaderboard.song.mapper}`))
+						.hero(
+							image(`cover image for ${s.leaderboard.song.name}`).url(
+								s.leaderboard.song.fullCoverImage,
+							),
+						)
+						.body(
+							text(
+								`${s.pp ? `${s.pp.toFixed(2)}pp | ` : ''}${(s.accuracy * 100).toFixed(2)}% | ${s.baseScore.toLocaleString('en-US')} | :globe_with_meridians: #${s.rank}\n${s.leaderboard.difficulty.difficultyName}${s.leaderboard.difficulty.stars ? ` ${s.leaderboard.difficulty.stars.toFixed(2)} ★` : ''} | ${s.leaderboard.difficulty.modeName}`,
+							).verbatim(),
+						)
+						.action(button('BeatLeader').url(`https://beatleader.com/score/${s.id}`))
+						.action(button('Replay').url(`https://replay.beatleader.com/?scoreId=${s.id}`)),
+				)
+
 				await app.channel(u.channel!).send({
 					blocks: blocks(
 						section(`New scores posted by <@${u.slackId}>`),
-						carousel(
-							...newScores.map((s) =>
-								card()
-									.title(
-										plain(
-											`${s.leaderboard.song.name}${s.leaderboard.song.subName ? ` (${s.leaderboard.song.subName})` : ''}`,
-										),
-									)
-									.subtitle(plain(`${s.leaderboard.song.author} | ${s.leaderboard.song.mapper}`))
-									.hero(
-										image(`cover image for ${s.leaderboard.song.name}`).url(
-											s.leaderboard.song.fullCoverImage,
-										),
-									)
-									.body(
-										text(
-											`${s.pp ? `${s.pp.toFixed(2)}pp | ` : ''}${(s.accuracy * 100).toFixed(2)}% | ${s.baseScore.toLocaleString('en-US')} | :globe_with_meridians: #${s.rank}\n${s.leaderboard.difficulty.difficultyName}${s.leaderboard.difficulty.stars ? ` ${s.leaderboard.difficulty.stars.toFixed(2)} ★` : ''} | ${s.leaderboard.difficulty.modeName}`,
-										).verbatim(),
-									)
-									.action(button('BeatLeader').url(`https://beatleader.com/score/${s.id}`))
-									.action(button('Replay').url(`https://replay.beatleader.com/?scoreId=${s.id}`)),
-							),
-						),
+						cards.length === 1 ? cards[0]! : carousel(...cards),
 					),
 				})
 			}
